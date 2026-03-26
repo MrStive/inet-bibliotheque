@@ -1,0 +1,71 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: bibliotheque-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bibliotheque
+      MYSQL_USER: bibliotheque
+      MYSQL_PASSWORD: bibliotheque
+      MYSQL_ROOT_PASSWORD: root
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - bibliotheque-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bibliotheque-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bibliotheque?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: bibliotheque
+      SPRING_DATASOURCE_PASSWORD: bibliotheque
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      BIBLIOTHEQUE_DEMO_SEED_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    networks:
+      - bibliotheque-network
+
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+    container_name: bibliotheque-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8081:80"
+    networks:
+      - bibliotheque-network
+
+volumes:
+  mysql_data:
+
+networks:
+  bibliotheque-network:
+    driver: bridge

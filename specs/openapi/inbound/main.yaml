@@ -1,0 +1,204 @@
+openapi: 3.0.3
+info:
+  title: Bibliotheque Demo API
+  description: REST API endpoints for Bibliotheque Demo
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Demo
+    description: Demo operations
+paths:
+  /demo:
+    get:
+      tags:
+        - Demo
+      summary: Fetch all demos
+      description: Fetch all demos
+      operationId: fetchAllDemo
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DemoDTO"
+    post:
+      tags:
+        - Demo
+      summary: Create a new demo
+      description: Create a new demo
+      operationId: createDemo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDemoDTO"
+      responses:
+        "201":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreationResponseDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+  /demo/{demoId}:
+    get:
+      tags:
+        - Demo
+      summary: Fetch demo by id
+      description: Fetch demo by id
+      operationId: fetchDemoById
+      parameters:
+        - name: demoId
+          in: path
+          required: true
+          description: Represents the demo id to fetch
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoDTO"
+        "404":
+          description: Demo not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+    put:
+      tags:
+        - Demo
+      summary: Update an existing demo
+      description: Update an existing demo
+      operationId: updateDemo
+      parameters:
+        - name: demoId
+          in: path
+          required: true
+          description: Represents the demo id to update
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDemoDTO"
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Demo not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+    delete:
+      tags:
+        - Demo
+      summary: Delete a demo
+      description: Delete a demo
+      operationId: deleteDemo
+      parameters:
+        - name: demoId
+          in: path
+          required: true
+          description: Represents the demo id to delete
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Successful operation
+        "404":
+          description: Demo not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+components:
+  schemas:
+    CreateDemoDTO:
+      type: object
+      required:
+        - name
+        - description
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+    UpdateDemoDTO:
+      type: object
+      required:
+        - name
+        - description
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          minLength: 1
+          maxLength: 500
+    CreationResponseDTO:
+      type: object
+      properties:
+        newId:
+          type: string
+          format: uuid
+    DemoDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ErrorResponseDTO:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
