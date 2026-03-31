@@ -19,17 +19,17 @@ class CreateDemoUseCaseTest {
         var newId =
                 useCase.execute(
                         new CreateDemoUseCase.CreateDemoCommand(
-                                "Use case test", "Creation d'une demo sans dependance proprietaire."));
+                                "Use case test", "Creating a demo without proprietary dependencies."));
 
         assertThat(newId).isNotNull();
         verify(demoRepository)
-                .save(argThat(demo -> isExpectedDemo(demo, newId)));
+                .insert(argThat(demo -> isExpectedDemo(demo, newId)));
     }
 
     private boolean isExpectedDemo(Demo demo, java.util.UUID expectedId) {
         return demo != null
                 && demo.id().equals(expectedId)
                 && demo.getName().value().equals("Use case test")
-                && demo.getDescription().value().equals("Creation d'une demo sans dependance proprietaire.");
+                && demo.getDescription().value().equals("Creating a demo without proprietary dependencies.");
     }
 }

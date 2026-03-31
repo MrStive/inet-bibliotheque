@@ -1,6 +1,8 @@
 package inet.bibliotheque.adapter.inbound.rest;
 
-import inet.bibliotheque.domain.demo.DemoNotFoundException;
+import inet.bibliotheque.common.exception.ResourceNotFoundException;
+import inet.bibliotheque.domain.exception.BadRequestDomainException;
+import inet.bibliotheque.domain.exception.ConflictDomainException;
 import inet.generated.bibliotheque.adapter.inbound.rest.dto.ErrorResponseDTO;
 import jakarta.validation.ConstraintViolationException;
 import java.time.LocalDateTime;
@@ -14,9 +16,19 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class DefaultDomainToHttpExceptionTranslator {
 
-    @ExceptionHandler(DemoNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleDemoNotFound(DemoNotFoundException exception) {
-        return buildError(HttpStatus.NOT_FOUND, "DEMO_NOT_FOUND", exception.getMessage());
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleResourceNotFound(ResourceNotFoundException exception) {
+        return buildError(HttpStatus.NOT_FOUND, exception.code(), exception.getMessage());
+    }
+
+    @ExceptionHandler(ConflictDomainException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDomainConflict(ConflictDomainException exception) {
+        return buildError(HttpStatus.CONFLICT, exception.code(), exception.getMessage());
+    }
+
+    @ExceptionHandler(BadRequestDomainException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDomainBadRequest(BadRequestDomainException exception) {
+        return buildError(HttpStatus.BAD_REQUEST, exception.code(), exception.getMessage());
     }
 
     @ExceptionHandler({

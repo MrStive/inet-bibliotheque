@@ -1,13 +1,17 @@
 openapi: 3.0.3
 info:
-  title: Bibliotheque Demo API
-  description: REST API endpoints for Bibliotheque Demo
+  title: Library Demo API
+  description: REST API endpoints for Library Demo
   version: 1.0.0
 servers:
   - url: http://localhost:8080
 tags:
   - name: Demo
     description: Demo operations
+  - name: Book
+    description: Book operations
+  - name: Loan
+    description: Loan operations
 paths:
   /demo:
     get:
@@ -140,6 +144,253 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponseDTO"
+  /books:
+    get:
+      tags:
+        - Book
+      summary: Fetch all books
+      description: Fetch all books
+      operationId: fetchAllBooks
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookDTO"
+    post:
+      tags:
+        - Book
+      summary: Create a new book
+      description: Create a new book
+      operationId: createBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookDTO"
+      responses:
+        "201":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+  /books/{bookId}/loans:
+    get:
+      tags:
+        - Book
+      summary: Fetch book loan history
+      description: Fetch book loan history
+      operationId: fetchBookLoanHistory
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          description: Represents the book id to fetch loan history for
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BookLoanHistoryDTO"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+  /books/{id}:
+    get:
+      tags:
+        - Book
+      summary: Fetch book by id
+      description: Fetch book by id
+      operationId: fetchBookById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Represents the book id to fetch
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDTO"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+    delete:
+      tags:
+        - Book
+      summary: Delete a book
+      description: Delete a book
+      operationId: deleteBook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Represents the book id to delete
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Successful operation
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Book has active loans
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+    put:
+      tags:
+        - Book
+      summary: Update an existing book
+      description: Update an existing book
+      operationId: updateBook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Represents the book id to update
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookDTO"
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+  /books/{id}/loans:
+    post:
+      tags:
+        - Loan
+      summary: Borrow a book copy
+      description: Borrow a book copy
+      operationId: borrowBook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Represents the book id to borrow
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BorrowBookDTO"
+      responses:
+        "201":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanDTO"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Minimum threshold reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+  /loans/{loanId}/return:
+    post:
+      tags:
+        - Loan
+      summary: Return a borrowed copy
+      description: Return a borrowed copy
+      operationId: returnLoan
+      parameters:
+        - name: loanId
+          in: path
+          required: true
+          description: Represents the loan id to return
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoanDTO"
+        "404":
+          description: Loan not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
+        "409":
+          description: Loan already returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponseDTO"
 components:
   schemas:
     CreateDemoDTO:
@@ -192,6 +443,152 @@ components:
         updatedAt:
           type: string
           format: date-time
+    BookDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        author:
+          type: string
+        publicationDate:
+          type: string
+          format: date
+        summary:
+          type: string
+        totalCopies:
+          type: integer
+          format: int32
+        minThreshold:
+          type: integer
+          format: int32
+    CreateBookDTO:
+      type: object
+      required:
+        - title
+        - author
+        - publicationDate
+        - summary
+        - totalCopies
+        - minThreshold
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        author:
+          type: string
+          minLength: 1
+          maxLength: 160
+        publicationDate:
+          type: string
+          format: date
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        totalCopies:
+          type: integer
+          format: int32
+          minimum: 1
+        minThreshold:
+          type: integer
+          format: int32
+          minimum: 0
+    UpdateBookDTO:
+      type: object
+      required:
+        - title
+        - author
+        - publicationDate
+        - summary
+        - totalCopies
+        - minThreshold
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        author:
+          type: string
+          minLength: 1
+          maxLength: 160
+        publicationDate:
+          type: string
+          format: date
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        totalCopies:
+          type: integer
+          format: int32
+          minimum: 1
+        minThreshold:
+          type: integer
+          format: int32
+          minimum: 0
+    BorrowBookDTO:
+      type: object
+      required:
+        - userIdentifier
+      properties:
+        userIdentifier:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: USER123
+    LoanDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookId:
+          type: string
+          format: uuid
+        copyId:
+          type: string
+          format: uuid
+        userIdentifier:
+          type: string
+          example: USER123
+        loanDate:
+          type: string
+          format: date-time
+        returnDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+    BookLoanHistoryDTO:
+      type: object
+      example:
+        id: "0f1c4f46-1f7b-4c70-8535-dad70a599f0d"
+        bookId: "7ddf5a48-4d54-4544-b4ed-6d0d9be963d9"
+        bookTitle: The Little Prince
+        status: BORROW
+        actionDate: "2026-03-26T10:30:00"
+        userIdentifier: USER123
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookId:
+          type: string
+          format: uuid
+        bookTitle:
+          type: string
+        status:
+          type: string
+        actionDate:
+          type: string
+          format: date-time
+        userIdentifier:
+          type: string
+          example: USER123
     ErrorResponseDTO:
       type: object
       properties:

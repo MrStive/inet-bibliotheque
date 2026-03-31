@@ -16,7 +16,7 @@ public class CreateDemoUseCase {
 
     public UUID execute(CreateDemoCommand input) {
         Demo demo = Demo.of(new DemoName(input.name()), new DemoDescription(input.description()));
-        demoRepository.save(demo);
+        demoRepository.insert(demo);
         return demo.id();
     }
 

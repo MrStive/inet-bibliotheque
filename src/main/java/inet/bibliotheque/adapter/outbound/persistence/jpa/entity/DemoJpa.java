@@ -4,15 +4,18 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 @Entity
 @Table(name = "t_demo")
-public class DemoJpa extends BibliothequeEntityBase<UUID> {
-
-    public DemoJpa() {}
-
+public class DemoJpa implements Serializable {
     @Id
     @Column(name = "c_id", nullable = false)
     private UUID id;
@@ -23,29 +26,11 @@ public class DemoJpa extends BibliothequeEntityBase<UUID> {
     @Column(name = "c_description", nullable = false, length = 500)
     private String description;
 
-    public UUID getId() {
-        return id;
-    }
+    @Column(name = "c_created_at", nullable = false)
+    private LocalDateTime createdAt;
 
-    public void setId(UUID id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
+    @Column(name = "c_updated_at", nullable = false)
+    private LocalDateTime updatedAt;
 
     @Override
     public boolean equals(Object other) {

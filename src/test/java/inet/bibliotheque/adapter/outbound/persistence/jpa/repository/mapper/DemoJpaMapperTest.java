@@ -17,8 +17,8 @@ class DemoJpaMapperTest {
 
     @Test
     void fromDomainShouldMapDemoToDemoJpa() {
-        LocalDateTime createdAt = LocalDateTime.parse("2026-03-26T09:00:00");
-        LocalDateTime updatedAt = LocalDateTime.parse("2026-03-26T09:05:00");
+        LocalDateTime createdAt = LocalDateTime.parse("2026-03-26T10:00:00");
+        LocalDateTime updatedAt = LocalDateTime.parse("2026-03-26T10:05:00");
         Demo demo = Demo.of(
                 new DemoId(UUID.randomUUID()),
                 new DemoName("Mapper demo"),
@@ -37,8 +37,8 @@ class DemoJpaMapperTest {
 
     @Test
     void toDomainShouldMapDemoJpaToDemo() {
-        LocalDateTime createdAt = LocalDateTime.parse("2026-03-26T09:00:00");
-        LocalDateTime updatedAt = LocalDateTime.parse("2026-03-26T09:05:00");
+        LocalDateTime createdAt = LocalDateTime.parse("2026-03-26T10:00:00");
+        LocalDateTime updatedAt = LocalDateTime.parse("2026-03-26T10:05:00");
         DemoJpa demoJpa = new DemoJpa();
         demoJpa.setId(UUID.randomUUID());
         demoJpa.setName("Mapper demo");
@@ -53,5 +53,27 @@ class DemoJpaMapperTest {
         assertThat(demo.getDescription()).isEqualTo(new DemoDescription(demoJpa.getDescription()));
         assertThat(demo.getCreatedAt()).isEqualTo(createdAt);
         assertThat(demo.getUpdatedAt()).isEqualTo(updatedAt);
+    }
+
+    @Test
+    void fromDomainShouldUpdateExistingDemoJpa() {
+        LocalDateTime createdAt = LocalDateTime.parse("2026-03-26T10:00:00");
+        LocalDateTime updatedAt = LocalDateTime.parse("2026-03-26T10:05:00");
+        Demo demo = Demo.of(
+                new DemoId(UUID.randomUUID()),
+                new DemoName("Mapper demo updated"),
+                new DemoDescription("Mapping update."),
+                createdAt,
+                updatedAt);
+        DemoJpa demoJpa = new DemoJpa();
+        demoJpa.setId(demo.getId().value());
+
+        demoJpaMapper.fromDomain(demoJpa, demo);
+
+        assertThat(demoJpa.getId()).isEqualTo(demo.getId().value());
+        assertThat(demoJpa.getName()).isEqualTo("Mapper demo updated");
+        assertThat(demoJpa.getDescription()).isEqualTo("Mapping update.");
+        assertThat(demoJpa.getCreatedAt()).isEqualTo(createdAt);
+        assertThat(demoJpa.getUpdatedAt()).isEqualTo(updatedAt);
     }
 }

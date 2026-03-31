@@ -1,27 +1,34 @@
 package inet.bibliotheque.adapter.outbound.persistence.jpa.repository;
 
+import inet.bibliotheque.adapter.exception.DemoNotFoundException;
 import inet.bibliotheque.adapter.outbound.persistence.jpa.repository.mapper.DemoJpaMapper;
 import inet.bibliotheque.domain.demo.Demo;
 import inet.bibliotheque.domain.demo.DemoId;
 import inet.bibliotheque.domain.demo.DemoRepository;
 import inet.bibliotheque.domain.demo.view.DemoView.DemoView_1;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.EmptyResultDataAccessException;
 
-public final class JpaDemoRepository implements DemoRepository {
+@RequiredArgsConstructor
+public class JpaDemoRepository implements DemoRepository {
 
     private final DemoSpringRepository demoSpringRepository;
     private final DemoJpaMapper demoJpaMapper;
 
-    public JpaDemoRepository(DemoSpringRepository demoSpringRepository, DemoJpaMapper demoJpaMapper) {
-        this.demoSpringRepository = demoSpringRepository;
-        this.demoJpaMapper = demoJpaMapper;
+    @Override
+    public void insert(Demo value) {
+        demoSpringRepository.save(demoJpaMapper.fromDomain(value));
     }
 
     @Override
-    public void save(Demo value) {
-        demoSpringRepository.save(demoJpaMapper.fromDomain(value));
+    public void update(Demo value) {
+        var demoJpa = demoSpringRepository
+                .findById(value.getId().value())
+                .orElseThrow(() -> new DemoNotFoundException(value.getId().value()));
+        demoJpaMapper.fromDomain(demoJpa, value);
+        demoSpringRepository.save(demoJpa);
     }
 
     @Override
@@ -30,17 +37,24 @@ public final class JpaDemoRepository implements DemoRepository {
     }
 
     @Override
-    public Optional<DemoView_1> loadDemoByIdView_1(UUID demoId) {
-        return demoSpringRepository.findByIdAsView_1(demoId);
+    public DemoView_1 loadDemoByIdView_1(UUID demoId) {
+        return demoSpringRepository.findByIdAsView_1(demoId).orElseThrow(() -> new DemoNotFoundException(demoId));
     }
 
     @Override
-    public Optional<Demo> findById(DemoId demoId) {
-        return demoSpringRepository.findById(demoId.value()).map(demoJpaMapper::toDomain);
+    public Demo findById(DemoId demoId) {
+        return demoSpringRepository
+                .findById(demoId.value())
+                .map(demoJpaMapper::toDomain)
+                .orElseThrow(() -> new DemoNotFoundException(demoId.value()));
     }
 
     @Override
     public void deleteById(DemoId demoId) {
-        demoSpringRepository.deleteById(demoId.value());
+        try {
+            demoSpringRepository.deleteById(demoId.value());
+        } catch (EmptyResultDataAccessException exception) {
+            throw new DemoNotFoundException(demoId.value());
+        }
     }
 }

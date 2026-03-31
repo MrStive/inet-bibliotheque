@@ -26,17 +26,17 @@ public class DemoData implements ApplicationRunner {
             return;
         }
 
-        demoRepository.save(
+        demoRepository.insert(
                 Demo.of(
-                        new DemoName("Catalogue initial"),
-                        new DemoDescription("Exemple d'ossature REST/JPA en architecture par couches.")));
-        demoRepository.save(
+                        new DemoName("Initial catalog"),
+                        new DemoDescription("Example of a REST/JPA layered architecture skeleton.")));
+        demoRepository.insert(
                 Demo.of(
                         new DemoName("Workflow demo"),
-                        new DemoDescription("Montre le decoupage entre adapter, application et domain.")));
-        demoRepository.save(
+                        new DemoDescription("Shows the split between adapter, application, and domain.")));
+        demoRepository.insert(
                 Demo.of(
                         new DemoName("Persistence demo"),
-                        new DemoDescription("Utilise H2 et un adapter JPA autonome, sans dependances cm.lao.")));
+                        new DemoDescription("Uses H2 and a standalone JPA adapter without cm.lao dependencies.")));
     }
 }

@@ -30,6 +30,11 @@ public final class Demo {
         return new Demo(new DemoId(), name, description, now, now);
     }
 
+    public static Demo of(DemoId id, DemoName name, DemoDescription description) {
+        LocalDateTime now = LocalDateTime.now();
+        return new Demo(id, name, description, now, now);
+    }
+
     public static Demo of(
             DemoId id,
             DemoName name,

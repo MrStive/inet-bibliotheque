@@ -1,49 +1,44 @@
-# Bibliotheque Demo
+# Library Demo
 
-Setup Spring Boot inspire de `cm.lao.dionysus.market-place`, mais reduit a un domaine `demo` autonome.
+Spring Boot setup inspired by `cm.lao.dionysus.market-place`, reduced to a standalone `demo` domain.
 
 ## Structure
 
-- `specs/openapi`: contrat HTTP, templates OpenAPI et generation
-- `src/main/java/.../adapter`: points d'entree REST et persistence JPA
+- `specs/openapi`: HTTP contract, OpenAPI templates, and generation
+- `src/main/java/.../adapter`: REST entry points and JPA persistence
 - `src/main/java/.../application`: use cases
-- `src/main/java/.../domain`: modele metier `demo`
-- `src/main/java/.../config`: declaration des beans applicatifs
-- `src/main/java/.../common/data`: donnees de demo
-- `src/test/java/.../e2e`: structure Cucumber pour `e2eTest`
+- `src/main/java/.../domain`: `demo` business model
+- `src/main/java/.../config`: application bean declarations
+- `src/main/java/.../common/data`: demo seed data
 
-## Lancer
+## Run
 
 ```bash
 ./gradlew bootRun
 ```
 
-## Lancer Avec Docker
+## Run With Docker
 
 ```bash
 docker compose up --build
 ```
 
-La configuration Docker passe uniquement par `application.yaml` et les variables d'environnement du compose.
+Docker configuration is handled only through `application.yaml` and the compose environment variables.
 
-Services exposes:
+Exposed services:
 
 - application: `http://localhost:8080`
 - phpMyAdmin: `http://localhost:8081`
 - MySQL: `localhost:3306`
 
-## Tester
+## Test
 
 ```bash
 ./gradlew test
 ```
 
-```bash
-./gradlew e2eTest
-```
-
 ## OpenAPI
 
-Le contrat source est dans `specs/openapi/inbound/main.yaml`.
+The source contract is in `specs/openapi/inbound/main.yaml`.
 
-Les interfaces REST et DTO sont generes dans `build/generated/sources/openapi/main`.
+The REST interfaces and DTOs are generated in `build/generated/sources/openapi/main`.
