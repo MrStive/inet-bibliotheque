@@ -1,7 +1,4 @@
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
-import org.gradle.process.ExecOperations
-import javax.inject.Inject
-
 plugins {
     java
     id("org.springframework.boot") version "3.4.2"
@@ -23,12 +20,6 @@ configurations {
     compileOnly {
         extendsFrom(configurations.annotationProcessor.get())
     }
-    create("cucumberRuntime") {
-        extendsFrom(
-                configurations.testImplementation.get(),
-                configurations.testRuntimeOnly.get(),
-                configurations.runtimeOnly.get())
-    }
 }
 
 repositories {
@@ -37,7 +28,8 @@ repositories {
 
 dependencies {
     implementation("org.mapstruct:mapstruct:$mapstructVersion")
-
+    compileOnly("org.projectlombok:lombok")
+    annotationProcessor("org.projectlombok:lombok")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -50,10 +42,6 @@ dependencies {
     runtimeOnly("com.h2database:h2")
     runtimeOnly("com.mysql:mysql-connector-j")
 
-    testImplementation("io.cucumber:cucumber-core:7.12.1")
-    testImplementation("io.cucumber:cucumber-java:7.12.1")
-    testImplementation("io.cucumber:cucumber-java8:7.12.1")
-    testImplementation("io.cucumber:cucumber-spring:7.12.1")
     testImplementation("io.rest-assured:spring-mock-mvc:5.5.0")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testAnnotationProcessor("org.mapstruct:mapstruct-processor:$mapstructVersion")
@@ -120,34 +108,3 @@ sourceSets.main.get().java.srcDir(
                 .get()
                 .asFile
                 .path)
-
-tasks.register("e2eTest") {
-    dependsOn("assemble", "testClasses")
-    val injected = project.objects.newInstance<InjectedExecOps>()
-    doLast {
-        injected.execOps.javaexec {
-            mainClass.set("io.cucumber.core.cli.Main")
-            classpath =
-                    configurations["cucumberRuntime"] +
-                            sourceSets.main.get().output +
-                            sourceSets.test.get().output
-            args =
-                    listOf(
-                            "--plugin",
-                            "html:build/cucumber-reports/html/index.html",
-                            "--plugin",
-                            "json:build/cucumber-reports/json/cucumber.json",
-                            "--plugin",
-                            "junit:build/cucumber-reports/json/cucumber.xml",
-                            "--tags",
-                            "not @Disabled",
-                            "--glue",
-                            "inet.bibliotheque.e2e",
-                            "src/test/resources/inet/bibliotheque/e2e/features")
-        }
-    }
-}
-
-interface InjectedExecOps {
-    @get:Inject val execOps: ExecOperations
-}

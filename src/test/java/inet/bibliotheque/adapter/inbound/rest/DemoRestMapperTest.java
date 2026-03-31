@@ -8,7 +8,6 @@ import inet.bibliotheque.domain.demo.DemoDescription;
 import inet.bibliotheque.domain.demo.DemoId;
 import inet.bibliotheque.domain.demo.DemoName;
 import inet.generated.bibliotheque.adapter.inbound.rest.dto.CreateDemoDTO;
-import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -31,10 +30,7 @@ class DemoRestMapperTest {
         Demo demo = Demo.of(
                 new DemoId(UUID.randomUUID()),
                 new DemoName("Mapper demo"),
-                new DemoDescription("Generated dto mapping."),
-                LocalDateTime.parse("2026-03-26T09:00:00"),
-                LocalDateTime.parse("2026-03-26T09:05:00"));
-
+                new DemoDescription("Generated dto mapping."));
         var dto = demoRestMapper.fromDomain(demo);
 
         assertThat(dto.getId()).isEqualTo(demo.getId().value());

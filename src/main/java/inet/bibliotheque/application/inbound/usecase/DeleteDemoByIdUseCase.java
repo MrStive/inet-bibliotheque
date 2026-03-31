@@ -1,7 +1,6 @@
 package inet.bibliotheque.application.inbound.usecase;
 
 import inet.bibliotheque.domain.demo.DemoId;
-import inet.bibliotheque.domain.demo.DemoNotFoundException;
 import inet.bibliotheque.domain.demo.DemoRepository;
 import java.util.UUID;
 
@@ -14,10 +13,6 @@ public class DeleteDemoByIdUseCase {
     }
 
     public void execute(UUID demoId) {
-        DemoId id = new DemoId(demoId);
-        if (demoRepository.findById(id).isEmpty()) {
-            throw new DemoNotFoundException(demoId);
-        }
-        demoRepository.deleteById(id);
+        demoRepository.deleteById(new DemoId(demoId));
     }
 }

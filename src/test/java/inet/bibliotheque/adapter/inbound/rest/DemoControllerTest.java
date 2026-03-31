@@ -156,9 +156,7 @@ class DemoControllerTest {
         Demo updatedDemo = Demo.of(
                 new DemoId(demoId),
                 new DemoName(request.getName()),
-                new DemoDescription(request.getDescription()),
-                LocalDateTime.parse("2026-03-26T09:00:00"),
-                LocalDateTime.parse("2026-03-26T09:10:00"));
+                new DemoDescription(request.getDescription()));
         DemoDTO expected = new DemoDTO().id(demoId).name("Updated demo").description("Updated description");
 
         given(demoRestMapper.toUpdateDemo(demoId, request)).willReturn(command);
